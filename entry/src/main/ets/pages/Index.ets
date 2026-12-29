@@ -92,15 +92,31 @@ struct Index {
   scroller_card_expand: Scroller = new Scroller()
   scroller_main: Scroller = new Scroller()
 
-  aboutToAppear(): void {
-    console.log("Timer: Start!")
-    setInterval(() => {
-      this.UTIL_refresh_current_time_stamp()
-    }, 1000);
+  private timestampTimer: number = -1
+
+  private stopTimestampTimer(): void {
+    if (this.timestampTimer !== -1) {
+      clearInterval(this.timestampTimer)
+      this.timestampTimer = -1
+    }
   }
 
-  onPageShow() {
+  onPageHide(): void {
+    this.stopTimestampTimer()
+  }
+
+  aboutToDisappear(): void {
+    this.stopTimestampTimer()
+  }
+
+  onPageShow(): void {
     console.log("onPageShow")
+    if (this.timestampTimer === -1) {
+      this.UTIL_refresh_current_time_stamp()
+      this.timestampTimer = setInterval(() => {
+        this.UTIL_refresh_current_time_stamp()
+      }, 1000)
+    }
     PreferencesTools.getValueOfKey("meow").then((result) => {
       if (result == "no") {
         console.log("onPageShow: Welcome first run") // First open app then put
